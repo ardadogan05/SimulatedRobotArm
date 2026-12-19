@@ -80,7 +80,9 @@ $$ \Delta \mathbf{p} = J\Delta\boldsymbol{\theta} $$
 
 The Jacobian contains the partial derivatives of the end-effector coordinates with respect to the joint angles:
 
-$$ J = \begin{bmatrix} \dfrac{\partial x}{\partial \theta_1} & \dfrac{\partial x}{\partial \theta_2} \\ \dfrac{\partial y}{\partial \theta_1} & \dfrac{\partial y}{\partial \theta_2} \end{bmatrix} $$
+```math
+J = \begin{bmatrix} \dfrac{\partial x}{\partial \theta_1} & \dfrac{\partial x}{\partial \theta_2} \\ \dfrac{\partial y}{\partial \theta_1} & \dfrac{\partial y}{\partial \theta_2} \end{bmatrix}
+```
 
 Since I know the desired Cartesian error, I use the pseudoinverse to calculate a joint correction:
 
