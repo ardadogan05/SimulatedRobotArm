@@ -34,7 +34,12 @@ This comparison uses 1,000 new random targets and starting angles. Every solver 
 
 The neural policy became quite accurate, but the classical solvers were still faster and more reliable. This also made sense after looking at the implementation. The neural policy must run the network repeatedly, while the numerical solvers only perform a few small matrix calculations.
 
-![3-link solver comparison with two examples](results/phase8/ik_3link_solver_comparison_two_examples.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="results/phase8/ik_3link_solver_comparison_two_examples_dark.gif">
+  <img alt="3-link solver comparison with two examples" src="results/phase8/ik_3link_solver_comparison_two_examples.gif">
+</picture>
+
+All three solvers take one step at the same time, so the animation compares steps and not calculation time. The dots mark the actual solver steps, and the movement between them is only smoothed for readability.
 
 ## Development process
 
@@ -252,7 +257,7 @@ Run the final 2-link and 3-link benchmarks with one command:
 python -m experiments.run_final_benchmarks
 ```
 
-This uses the published weights and deterministic benchmark cases when the generated datasets are not present. It also regenerates the two-example solver GIF.
+This uses the published weights and deterministic benchmark cases when the generated datasets are not present. It also regenerates the two-example solver GIF in a light and a dark version.
 
 ## Published trained weights
 
@@ -289,7 +294,7 @@ The generated datasets are intentionally not included in Git. The final trained 
 
 This is an educational simulation, not a controller for a physical robot.
 
-- The links are zero-thickness lines.
+- The links are zero-thickness lines. Their thickness and the gripper in the animation are only visual.
 - Joints are treated as continuous and angles are wrapped to $[-\pi, \pi]$.
 - Joint limits, self-collision, obstacles, torque, acceleration, and dynamics are not included.
 - The 3-link neural policy is trained for unit link lengths and the sampled workspace.
@@ -315,3 +320,5 @@ Collision-free movement would require robot geometry, collision checking between
 ## Documentation note
 
 I used conversations with GPT-5.5 throughout the project to question my ideas and organize what I learned. The implementation, experiments, handwritten derivations, and conclusions are my own work. GPT-5.6 Sol generated the final README from this material.
+
+The visualizations were improved by Claude Opus 5.6 in December 2026.

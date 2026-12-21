@@ -14,6 +14,15 @@ from solvers.jacobian_ik_3link import dls_solver_3link, numerical_solver_3link
 from solvers.neural_ik_3link import neural_solver_3link
 from training.torch_utils import get_torch_device
 from visualization.animate_arm import animate_3link_solver_examples
+from visualization.style import (
+    THEMES,
+    ArmArtist,
+    add_target,
+    mono,
+    serif,
+    style_chart,
+    style_workspace,
+)
 
 
 def print_result(result, target, tolerance):
@@ -49,40 +58,36 @@ def plot_rollout(result, target, output_path):
     )
     final_arm = np.array(final_arm)
 
-    fig, axes = plt.subplots(1, 2, figsize=(11, 5))
+    colors = THEMES["light"]
+    accent = colors["solvers"][2] # Same colour as the neural policy in the GIF
+    fig, axes = plt.subplots(1, 2, figsize=(11, 5.4), facecolor=colors["background"])
 
+    style_workspace(axes[0], colors, reach=3.0)
     axes[0].plot(
         end_effector_history[:, 0],
         end_effector_history[:, 1],
+        color=accent,
         marker="o",
-        markersize=3,
-        label="End-effector path",
+        markersize=5,
+        linewidth=2,
+        zorder=2,
     )
-    axes[0].plot(
-        final_arm[:, 0],
-        final_arm[:, 1],
-        marker="o",
-        linewidth=3,
-        label="Final arm",
-    )
-    axes[0].scatter(target[0], target[1], marker="x", s=100, label="Target")
-    axes[0].set_xlim(-3.2, 3.2)
-    axes[0].set_ylim(-3.2, 3.2)
-    axes[0].set_aspect("equal", adjustable="box")
-    axes[0].set_xlabel("x")
-    axes[0].set_ylabel("y")
-    axes[0].set_title("Neural Policy Rollout")
-    axes[0].grid(True)
-    axes[0].legend()
+    arm = ArmArtist(axes[0], colors, accent, num_links=3, scale=1.2)
+    arm.set_points(final_arm)
+    for artist in add_target(axes[0], colors, scale=1.1):
+        artist.set_data([target[0]], [target[1]])
 
     steps = np.arange(len(result["error_history"]))
-    axes[1].plot(steps, result["error_history"])
-    axes[1].set_xlabel("Policy step")
-    axes[1].set_ylabel("End-effector error")
-    axes[1].set_title("Error During Rollout")
-    axes[1].grid(True)
+    axes[1].plot(steps, result["error_history"], color=accent, marker="o", markersize=6, linewidth=2.2)
+    axes[1].set_xticks(steps)
+    axes[1].set_ylim(bottom=0)
+    axes[1].set_xlabel("policy step", fontproperties=mono(11), color=colors["muted"], labelpad=8)
+    style_chart(axes[1], colors)
 
-    fig.tight_layout()
+    for ax, title in zip(axes, ["Neural policy rollout", "Distance to target"]):
+        ax.set_title(title, fontproperties=serif(19), color=colors["text"], loc="left", pad=12)
+
+    fig.tight_layout(pad=2, w_pad=3)
     fig.savefig(output_path, dpi=200)
     plt.close(fig)
 
@@ -226,7 +231,10 @@ def main(use_dataset=True):
     dataset_path = Path("data/processed/ik_3link_dataset.npz")
     model_path = Path("models/saved/neural_ik_3link.pt")
     output_path = Path("results/phase8/neural_policy_rollout.png")
-    animation_path = Path("results/phase8/ik_3link_solver_comparison_two_examples.gif")
+    animation_paths = {
+        "light": Path("results/phase8/ik_3link_solver_comparison_two_examples.gif"),
+        "dark": Path("results/phase8/ik_3link_solver_comparison_two_examples_dark.gif"),
+    }
 
     if not model_path.exists():
         raise FileNotFoundError(
@@ -307,8 +315,9 @@ def main(use_dataset=True):
             },
         })
 
-    animate_3link_solver_examples(examples, animation_path)
-    print(f"Saved solver animation to: {animation_path}")
+    for theme, animation_path in animation_paths.items():
+        animate_3link_solver_examples(examples, animation_path, theme=theme)
+        print(f"Saved solver animation to: {animation_path}")
     print()
 
     compare_methods(
